@@ -165,7 +165,7 @@ class SiteSettingForm
                                     ->required(),
                                 Textarea::make('notification_message')
                                     ->label('Mensaje de confirmacion')
-                                    ->default('Hemos recibido tus datos. En unos minutos un asesor de ventas se estara contactando contigo del numero 2301-2302 para brindarte mas informacion.')
+                                    ->default('Hemos recibido tus datos. En unos minutos un asesor de ventas se estará contactando contigo del número 2301-2302 para brindarte más información.')
                                     ->rows(4)
                                     ->required()
                                     ->columnSpanFull(),

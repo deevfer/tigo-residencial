@@ -23,7 +23,7 @@ class TwilioSmsService
 
         $payload = [
             'To' => '+502'.$lead->phone,
-            'Body' => $settings->notification_message ?: 'Hemos recibido tus datos. En unos minutos un asesor de ventas se estara contactando contigo del numero 2301-2302 para brindarte mas informacion.',
+            'Body' => $settings->notification_message ?: 'Hemos recibido tus datos. En unos minutos un asesor de ventas se estará contactando contigo del número 2301-2302 para brindarte más información.',
             'StatusCallback' => route('twilio.status'),
         ];
 
