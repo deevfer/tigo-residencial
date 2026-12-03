@@ -79,6 +79,18 @@ class LeadNotificationFlowTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_trial_mode_uses_a_twilio_predefined_template(): void
+    {
+        config()->set('services.twilio.trial_template', 'sms_customer_support');
+        Http::fake(['api.twilio.com/*' => Http::response(['sid' => 'SMtrial', 'status' => 'queued'], 201)]);
+        $settings = SiteSetting::current();
+        $settings->update(['lead_notification_channel' => 'sms']);
+
+        app(LeadNotificationService::class)->start(Lead::create($this->leadData()), $settings);
+
+        Http::assertSent(fn ($request) => $request['Body'] === 'sms_customer_support');
+    }
+
     public function test_unconfirmed_sms_expires_without_zapier_delivery(): void
     {
         $settings = SiteSetting::current();
