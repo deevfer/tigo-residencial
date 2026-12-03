@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withSchedule(function (Schedule $schedule): void {
+        $schedule->command('leads:sync-notifications')->everyMinute()->withoutOverlapping();
         $schedule->command('leads:expire-notifications')->everyMinute()->withoutOverlapping();
     })
     ->withExceptions(function (Exceptions $exceptions): void {

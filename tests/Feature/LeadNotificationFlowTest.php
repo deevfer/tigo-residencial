@@ -91,6 +91,24 @@ class LeadNotificationFlowTest extends TestCase
         Http::assertSent(fn ($request) => $request['Body'] === 'sms_customer_support');
     }
 
+    public function test_pending_sms_can_be_synchronized_without_a_callback(): void
+    {
+        Http::fake(['api.twilio.com/*' => Http::response([
+            'status' => 'delivered',
+            'error_code' => null,
+            'error_message' => null,
+        ], 200)]);
+        $lead = Lead::create(array_merge($this->leadData(), [
+            'notification_channel' => 'sms',
+            'notification_status' => 'sent',
+            'notification_message_sid' => 'SMsync',
+            'notification_sent_at' => now(),
+        ]));
+
+        $this->assertSame(1, app(LeadNotificationService::class)->syncPending());
+        $this->assertSame('delivered', $lead->fresh()->notification_status);
+    }
+
     public function test_unconfirmed_sms_expires_without_zapier_delivery(): void
     {
         $settings = SiteSetting::current();

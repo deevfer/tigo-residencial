@@ -80,4 +80,25 @@ class LeadNotificationService
                 'zapier_status' => 'disabled',
             ]);
     }
+
+    public function syncPending(): int
+    {
+        $count = 0;
+
+        Lead::query()
+            ->where('notification_channel', 'sms')
+            ->whereIn('notification_status', ['pending', 'queued', 'accepted', 'sending', 'sent'])
+            ->whereNotNull('notification_message_sid')
+            ->eachById(function (Lead $lead) use (&$count): void {
+                try {
+                    $payload = app(TwilioSmsService::class)->status($lead->notification_message_sid);
+                    $this->updateFromTwilio($lead, $payload);
+                    $count++;
+                } catch (Throwable $exception) {
+                    report($exception);
+                }
+            });
+
+        return $count;
+    }
 }

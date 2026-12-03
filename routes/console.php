@@ -12,3 +12,8 @@ Artisan::command('leads:expire-notifications', function (LeadNotificationService
     $count = $notifications->expirePending();
     $this->info("{$count} notificaciones vencidas.");
 })->purpose('Marca mensajes sin confirmacion de entrega dentro del plazo configurado');
+
+Artisan::command('leads:sync-notifications', function (LeadNotificationService $notifications) {
+    $count = $notifications->syncPending();
+    $this->info("{$count} notificaciones consultadas en Twilio.");
+})->purpose('Sincroniza con Twilio los mensajes que esperan confirmacion');
