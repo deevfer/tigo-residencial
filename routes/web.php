@@ -5,7 +5,8 @@ use App\Models\PageView;
 use App\Models\SiteSetting;
 use App\Rules\GuatemalaPhoneNumber;
 use App\Services\RecaptchaVerifier;
-use App\Services\ZapierLeadWebhook;
+use App\Services\LeadNotificationService;
+use App\Http\Controllers\TwilioStatusController;
 use App\Support\DeviceDetector;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -71,7 +72,7 @@ Route::post('/leads', function (Request $request) {
         return redirect(url('/').'/?duplicate=1#contacto');
     }
 
-    app(ZapierLeadWebhook::class)->send($lead, $settings);
+    app(LeadNotificationService::class)->start($lead, $settings);
 
     if ($settings->whatsapp_enabled && $validated['contact_preference'] === 'whatsapp' && filled($settings->whatsapp_url)) {
         return redirect()->away($settings->whatsapp_url);
@@ -79,3 +80,5 @@ Route::post('/leads', function (Request $request) {
 
     return redirect(url('/').'/?sent=1#contacto');
 })->name('leads.store');
+
+Route::post('/webhooks/twilio/status', TwilioStatusController::class)->name('twilio.status');

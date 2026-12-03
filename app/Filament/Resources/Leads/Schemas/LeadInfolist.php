@@ -51,6 +51,17 @@ class LeadInfolist
                             ->icon('heroicon-o-globe-alt'),
                     ]),
 
+                Section::make('Validacion del numero')
+                    ->icon('heroicon-o-chat-bubble-left-ellipsis')
+                    ->columns(2)
+                    ->schema([
+                        TextEntry::make('notification_channel')->label('Canal')->badge(),
+                        TextEntry::make('notification_status')->label('Estado')->badge(),
+                        TextEntry::make('notification_message_sid')->label('ID del mensaje')->copyable()->placeholder('-'),
+                        TextEntry::make('notification_delivered_at')->label('Entregado')->dateTime(timezone: 'America/Guatemala')->placeholder('-'),
+                        TextEntry::make('notification_error')->label('Detalle')->color('danger')->columnSpanFull()->placeholder('-'),
+                    ]),
+
                 Section::make('Estado de Zapier')
                     ->icon('heroicon-o-bolt')
                     ->columns(2)

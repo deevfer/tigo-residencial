@@ -34,6 +34,23 @@ class LeadsTable
                 TextColumn::make('source')
                     ->label('Origen')
                     ->searchable(),
+                TextColumn::make('notification_status')
+                    ->label('Mensaje')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'delivered' => 'Entregado',
+                        'failed', 'undelivered', 'canceled' => 'No entregado',
+                        'no_confirmation' => 'Sin confirmacion',
+                        'pending', 'queued', 'accepted', 'sending', 'sent' => 'Procesando',
+                        default => 'Desactivado',
+                    })
+                    ->color(fn (?string $state): string => match ($state) {
+                        'delivered' => 'success',
+                        'failed', 'undelivered', 'canceled', 'no_confirmation' => 'danger',
+                        'pending', 'queued', 'accepted', 'sending', 'sent' => 'warning',
+                        default => 'gray',
+                    })
+                    ->sortable(),
                 TextColumn::make('zapier_status')
                     ->label('Zapier')
                     ->badge()
@@ -72,6 +89,14 @@ class LeadsTable
                         'pending' => 'Pendiente',
                         'sent' => 'Enviado',
                         'failed' => 'Fallido',
+                    ]),
+                SelectFilter::make('notification_status')
+                    ->label('Estado del mensaje')
+                    ->options([
+                        'delivered' => 'Entregado',
+                        'failed' => 'Fallido',
+                        'undelivered' => 'No entregado',
+                        'no_confirmation' => 'Sin confirmacion',
                     ]),
             ])
             ->recordActions([

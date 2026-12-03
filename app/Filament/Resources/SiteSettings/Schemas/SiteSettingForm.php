@@ -144,6 +144,33 @@ class SiteSettingForm
                                     ->maxLength(255),
                             ])
                             ->columns(2),
+                        Tab::make('Mensajeria')
+                            ->schema([
+                                Select::make('lead_notification_channel')
+                                    ->label('Canal para validar el lead')
+                                    ->options([
+                                        'disabled' => 'Desactivado',
+                                        'sms' => 'SMS con Twilio',
+                                        'whatsapp' => 'WhatsApp con Meta',
+                                    ])
+                                    ->default('disabled')
+                                    ->required()
+                                    ->helperText('Solo puede existir un canal activo. WhatsApp requiere completar primero las credenciales de Meta.'),
+                                TextInput::make('notification_timeout_minutes')
+                                    ->label('Tiempo de espera (minutos)')
+                                    ->numeric()
+                                    ->minValue(5)
+                                    ->maxValue(10)
+                                    ->default(10)
+                                    ->required(),
+                                Textarea::make('notification_message')
+                                    ->label('Mensaje de confirmacion')
+                                    ->default('Hemos recibido tus datos. En unos minutos un asesor de ventas se estara contactando contigo del numero 2301-2302 para brindarte mas informacion.')
+                                    ->rows(4)
+                                    ->required()
+                                    ->columnSpanFull(),
+                            ])
+                            ->columns(2),
                         Tab::make('reCAPTCHA')
                             ->schema([
                                 Toggle::make('recaptcha_enabled')

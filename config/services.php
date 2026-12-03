@@ -35,4 +35,21 @@ return [
         ],
     ],
 
+    'twilio' => [
+        'account_sid' => env('TWILIO_ACCOUNT_SID'),
+        'auth_token' => env('TWILIO_AUTH_TOKEN'),
+        'from' => env('TWILIO_FROM_NUMBER'),
+        'messaging_service_sid' => env('TWILIO_MESSAGING_SERVICE_SID'),
+    ],
+
+    'meta_whatsapp' => [
+        'access_token' => env('META_WHATSAPP_ACCESS_TOKEN'),
+        'phone_number_id' => env('META_WHATSAPP_PHONE_NUMBER_ID'),
+        'business_account_id' => env('META_WHATSAPP_BUSINESS_ACCOUNT_ID'),
+        'app_secret' => env('META_WHATSAPP_APP_SECRET'),
+        'verify_token' => env('META_WHATSAPP_VERIFY_TOKEN'),
+        'template_name' => env('META_WHATSAPP_TEMPLATE_NAME'),
+        'template_language' => env('META_WHATSAPP_TEMPLATE_LANGUAGE', 'es_GT'),
+    ],
+
 ];
