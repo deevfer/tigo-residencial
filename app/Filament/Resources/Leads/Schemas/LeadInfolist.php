@@ -52,13 +52,14 @@ class LeadInfolist
                     ]),
 
                 Section::make('Validacion del numero')
-                    ->icon('heroicon-o-chat-bubble-left-ellipsis')
+                    ->icon('heroicon-o-magnifying-glass-circle')
                     ->columns(2)
                     ->schema([
-                        TextEntry::make('notification_channel')->label('Canal')->badge(),
-                        TextEntry::make('notification_status')->label('Estado')->badge(),
-                        TextEntry::make('notification_message_sid')->label('ID del mensaje')->copyable()->placeholder('-'),
-                        TextEntry::make('notification_delivered_at')->label('Entregado')->dateTime(timezone: 'America/Guatemala')->placeholder('-'),
+                        TextEntry::make('notification_channel')->label('Metodo')->badge(),
+                        TextEntry::make('notification_status')->label('Resultado')->badge(),
+                        TextEntry::make('lookup_line_type')->label('Tipo de linea')->badge()->placeholder('-'),
+                        TextEntry::make('lookup_carrier')->label('Operador')->placeholder('-'),
+                        TextEntry::make('lookup_checked_at')->label('Consultado')->dateTime(timezone: 'America/Guatemala')->placeholder('-'),
                         TextEntry::make('notification_error')->label('Detalle')->color('danger')->columnSpanFull()->placeholder('-'),
                     ]),
 

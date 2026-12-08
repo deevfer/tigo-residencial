@@ -4,8 +4,8 @@ namespace App\Filament\Resources\SiteSettings\Schemas;
 
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -144,31 +144,18 @@ class SiteSettingForm
                                     ->maxLength(255),
                             ])
                             ->columns(2),
-                        Tab::make('Mensajeria')
+                        Tab::make('Validacion de numeros')
                             ->schema([
                                 Select::make('lead_notification_channel')
-                                    ->label('Canal para validar el lead')
+                                    ->label('Metodo para validar el lead')
                                     ->options([
                                         'disabled' => 'Desactivado',
-                                        'sms' => 'SMS con Twilio',
+                                        'lookup' => 'Twilio Lookup',
                                         'whatsapp' => 'WhatsApp con Meta',
                                     ])
-                                    ->default('disabled')
+                                    ->default('lookup')
                                     ->required()
-                                    ->helperText('Solo puede existir un canal activo. WhatsApp requiere completar primero las credenciales de Meta.'),
-                                TextInput::make('notification_timeout_minutes')
-                                    ->label('Tiempo de espera (minutos)')
-                                    ->numeric()
-                                    ->minValue(5)
-                                    ->maxValue(10)
-                                    ->default(10)
-                                    ->required(),
-                                Textarea::make('notification_message')
-                                    ->label('Mensaje de confirmacion')
-                                    ->default('Hemos recibido tus datos. En unos minutos un asesor de ventas se estará contactando contigo del número 2301-2302 para brindarte más información.')
-                                    ->rows(4)
-                                    ->required()
-                                    ->columnSpanFull(),
+                                    ->helperText('Se envian a Zapier los numeros moviles o fijos active y las lineas validas con operador identificado cuando Twilio reporta cobertura limitada 60600. WhatsApp conserva su configuracion independiente.'),
                             ])
                             ->columns(2),
                         Tab::make('reCAPTCHA')

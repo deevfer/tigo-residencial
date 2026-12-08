@@ -103,8 +103,10 @@ class SiteSetting extends Model
 
     public function leadNotificationChannel(): string
     {
-        return in_array($this->lead_notification_channel, ['sms', 'whatsapp'], true)
-            ? $this->lead_notification_channel
+        $channel = $this->lead_notification_channel === 'sms' ? 'lookup' : $this->lead_notification_channel;
+
+        return in_array($channel, ['lookup', 'whatsapp'], true)
+            ? $channel
             : 'disabled';
     }
 }

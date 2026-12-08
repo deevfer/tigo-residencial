@@ -20,85 +20,86 @@ class LeadNotificationService
 
         if ($channel === 'disabled') {
             app(ZapierLeadWebhook::class)->send($lead, $settings);
+
             return;
         }
 
         try {
-            if ($channel === 'sms') {
-                app(TwilioSmsService::class)->send($lead, $settings);
+            if ($channel === 'lookup') {
+                $this->processLookup($lead, $settings);
+
                 return;
             }
 
             throw new \RuntimeException('WhatsApp aun no tiene credenciales de Meta configuradas.');
         } catch (Throwable $exception) {
             $lead->update([
-                'notification_status' => 'failed',
+                'notification_status' => $channel === 'lookup' ? 'lookup_error' : 'failed',
                 'notification_error' => str($exception->getMessage())->limit(2000)->toString(),
                 'notification_status_updated_at' => now(),
+                'lookup_checked_at' => $channel === 'lookup' ? now() : null,
                 'zapier_status' => 'disabled',
             ]);
         }
     }
 
-    public function updateFromTwilio(Lead $lead, array $payload): void
+    private function processLookup(Lead $lead, SiteSetting $settings): void
     {
-        $status = (string) ($payload['MessageStatus'] ?? 'unknown');
-        $updates = [
+        $result = app(TwilioLookupService::class)->check($lead);
+        $status = $this->lookupStatus($result);
+        $accepted = in_array($status, ['active', 'line_confirmed'], true);
+
+        $lead->update([
             'notification_status' => $status,
-            'notification_error_code' => $payload['ErrorCode'] ?? null,
-            'notification_error' => $payload['ErrorMessage'] ?? null,
+            'lookup_valid' => $result['valid'],
+            'lookup_line_type' => $result['line_type'],
+            'lookup_carrier' => $result['carrier'],
+            'lookup_checked_at' => now(),
+            'notification_error_code' => $result['line_status_error'] ?: $result['line_type_error'],
+            'notification_error' => $this->lookupDetail($status, $result),
             'notification_status_updated_at' => now(),
-        ];
+            'zapier_status' => $accepted ? 'pending' : 'disabled',
+        ]);
 
-        if ($status === 'delivered') {
-            $updates['notification_delivered_at'] = now();
-        }
-
-        if (in_array($status, ['failed', 'undelivered', 'canceled'], true)) {
-            $updates['zapier_status'] = 'disabled';
-        }
-
-        $lead->update($updates);
-
-        if ($status === 'delivered' && $lead->zapier_status !== 'sent') {
-            app(ZapierLeadWebhook::class)->send($lead->fresh(), SiteSetting::current());
+        if ($accepted) {
+            app(ZapierLeadWebhook::class)->send($lead->fresh(), $settings);
         }
     }
 
-    public function expirePending(): int
+    private function lookupStatus(array $result): string
     {
-        $settings = SiteSetting::current();
-        $deadline = now()->subMinutes(max(5, min(10, $settings->notification_timeout_minutes ?: 10)));
+        if (! $result['valid']) {
+            return 'invalid';
+        }
 
-        return Lead::query()
-            ->whereIn('notification_status', ['pending', 'queued', 'accepted', 'sending', 'sent'])
-            ->where('notification_sent_at', '<=', $deadline)
-            ->update([
-                'notification_status' => 'no_confirmation',
-                'notification_error' => 'No se recibio confirmacion de entrega dentro del tiempo configurado.',
-                'notification_status_updated_at' => now(),
-                'zapier_status' => 'disabled',
-            ]);
+        if (filled($result['line_type']) && ! in_array($result['line_type'], ['mobile', 'landline'], true)) {
+            return 'unsupported_line_type';
+        }
+
+        if (
+            $result['line_status'] === 'unknown'
+            && $result['line_status_error'] === 60600
+            && in_array($result['line_type'], ['mobile', 'landline'], true)
+            && filled($result['carrier'])
+        ) {
+            return 'line_confirmed';
+        }
+
+        return in_array($result['line_status'], ['active', 'reachable', 'unreachable', 'inactive'], true)
+            ? $result['line_status']
+            : 'unknown';
     }
 
-    public function syncPending(): int
+    private function lookupDetail(string $status, array $result): ?string
     {
-        $count = 0;
-
-        Lead::query()
-            ->where('notification_channel', 'sms')
-            ->whereIn('notification_status', ['pending', 'queued', 'accepted', 'sending', 'sent'])
-            ->whereNotNull('notification_message_sid')
-            ->eachById(function (Lead $lead) use (&$count): void {
-                try {
-                    $payload = app(TwilioSmsService::class)->status($lead->notification_message_sid);
-                    $this->updateFromTwilio($lead, $payload);
-                    $count++;
-                } catch (Throwable $exception) {
-                    report($exception);
-                }
-            });
-
-        return $count;
+        return match ($status) {
+            'invalid' => 'Twilio determino que el numero no es valido: '.implode(', ', $result['validation_errors'] ?: ['sin detalle']),
+            'unsupported_line_type' => 'El numero corresponde a una linea no admitida: '.$result['line_type'].'.',
+            'inactive' => 'El numero no esta asignado a un suscriptor activo.',
+            'unreachable' => 'Numero activo, pero el dispositivo esta apagado o fuera de cobertura temporalmente.',
+            'line_confirmed' => 'Numero valido con operador y tipo de linea identificado. Twilio no pudo consultar el estado de red por cobertura limitada (60600).',
+            'unknown' => 'Twilio no pudo confirmar el estado de la linea. El lead requiere revision manual.',
+            default => null,
+        };
     }
 }

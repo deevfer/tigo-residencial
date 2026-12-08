@@ -20,6 +20,10 @@ class Lead extends Model
         'zapier_error',
         'notification_channel',
         'notification_status',
+        'lookup_valid',
+        'lookup_line_type',
+        'lookup_carrier',
+        'lookup_checked_at',
         'notification_message_sid',
         'notification_error_code',
         'notification_error',
@@ -35,6 +39,8 @@ class Lead extends Model
             'notification_sent_at' => 'datetime',
             'notification_delivered_at' => 'datetime',
             'notification_status_updated_at' => 'datetime',
+            'lookup_valid' => 'boolean',
+            'lookup_checked_at' => 'datetime',
         ];
     }
 }

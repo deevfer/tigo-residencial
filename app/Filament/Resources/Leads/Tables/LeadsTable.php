@@ -35,19 +35,25 @@ class LeadsTable
                     ->label('Origen')
                     ->searchable(),
                 TextColumn::make('notification_status')
-                    ->label('Mensaje')
+                    ->label('Validacion')
                     ->badge()
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
-                        'delivered' => 'Entregado',
-                        'failed', 'undelivered', 'canceled' => 'No entregado',
-                        'no_confirmation' => 'Sin confirmacion',
-                        'pending', 'queued', 'accepted', 'sending', 'sent' => 'Procesando',
+                        'active' => 'Activo',
+                        'line_confirmed' => 'Linea confirmada',
+                        'reachable' => 'Alcanzable / descartado',
+                        'unreachable' => 'Inalcanzable / descartado',
+                        'inactive' => 'Inexistente / inactivo',
+                        'invalid' => 'Invalido',
+                        'unsupported_line_type' => 'Tipo no admitido',
+                        'unknown' => 'Revisar',
+                        'lookup_error' => 'Error de consulta',
+                        'pending' => 'Procesando',
                         default => 'Desactivado',
                     })
                     ->color(fn (?string $state): string => match ($state) {
-                        'delivered' => 'success',
-                        'failed', 'undelivered', 'canceled', 'no_confirmation' => 'danger',
-                        'pending', 'queued', 'accepted', 'sending', 'sent' => 'warning',
+                        'active', 'line_confirmed' => 'success',
+                        'reachable', 'unreachable', 'unknown', 'pending' => 'warning',
+                        'inactive', 'invalid', 'unsupported_line_type', 'lookup_error' => 'danger',
                         default => 'gray',
                     })
                     ->sortable(),
@@ -91,12 +97,17 @@ class LeadsTable
                         'failed' => 'Fallido',
                     ]),
                 SelectFilter::make('notification_status')
-                    ->label('Estado del mensaje')
+                    ->label('Validacion del numero')
                     ->options([
-                        'delivered' => 'Entregado',
-                        'failed' => 'Fallido',
-                        'undelivered' => 'No entregado',
-                        'no_confirmation' => 'Sin confirmacion',
+                        'active' => 'Activo',
+                        'line_confirmed' => 'Linea confirmada',
+                        'reachable' => 'Alcanzable / descartado',
+                        'unreachable' => 'Inalcanzable / descartado',
+                        'inactive' => 'Inexistente / inactivo',
+                        'invalid' => 'Invalido',
+                        'unsupported_line_type' => 'Tipo no admitido',
+                        'unknown' => 'Requiere revision',
+                        'lookup_error' => 'Error de consulta',
                     ]),
             ])
             ->recordActions([
