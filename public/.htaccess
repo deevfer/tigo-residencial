@@ -26,5 +26,5 @@
 
 # Keep the production document root on the PHP version required by Composer.
 <IfModule mime_module>
-    AddHandler application/x-httpd-ea-php84 .php .php8 .phtml
+    AddHandler application/x-httpd-ea-php84___lsphp .php .php8 .phtml
 </IfModule>
